@@ -9,6 +9,10 @@ texin
 
 With Texin you have to implement only one reader to process different spreadsheet-files
 
+Missing values at the end of a row are empty strings, so you can still look them up by header.
+Extra cells have an empty header. Use `Row.getCells()` to read them by position because
+`Row.getCellsAsMap()` keeps only the last value for each repeated header.
+
 #### Maven
 ```xml
 <dependency>

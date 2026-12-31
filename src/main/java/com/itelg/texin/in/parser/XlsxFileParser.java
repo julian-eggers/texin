@@ -4,7 +4,7 @@ import java.io.InputStream;
 
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DateUtil;
-import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
+import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
@@ -28,6 +28,8 @@ public class XlsxFileParser extends AbstractFileParser
         try (XSSFWorkbook workbook = new XSSFWorkbook(stream))
         {
             XSSFSheet sheet = workbook.getSheetAt(0);
+            XSSFRow header = sheet.getRow(0);
+            int headerWidth = header == null ? 0 : header.getLastCellNum();
 
             for (org.apache.poi.ss.usermodel.Row excelRow : sheet)
             {
@@ -39,12 +41,14 @@ public class XlsxFileParser extends AbstractFileParser
                 rowNumber = excelRow.getRowNum() + 1;
                 Row row = new Row(rowNumber);
 
-                for (int column = 0; column < excelRow.getLastCellNum(); column++)
+                int width = Math.max(headerWidth, excelRow.getLastCellNum());
+                for (int column = 0; column < width; column++)
                 {
-                    org.apache.poi.ss.usermodel.Cell cell = excelRow.getCell(column, MissingCellPolicy.CREATE_NULL_AS_BLANK);
-                    String cellHeader = sheet.getRow(0).getCell(cell.getColumnIndex()).getStringCellValue().trim();
+                    org.apache.poi.ss.usermodel.Cell headerCell = header == null ? null : header.getCell(column);
+                    String cellHeader = headerCell == null ? "" : headerCell.getStringCellValue().trim();
 
-                    Object cellValue = getCellValue(cell);
+                    org.apache.poi.ss.usermodel.Cell cell = excelRow.getCell(column);
+                    Object cellValue = cell == null ? "" : getCellValue(cell);
 
                     row.addCell(new Cell(row, (column + 1), cellHeader, cellValue));
                 }

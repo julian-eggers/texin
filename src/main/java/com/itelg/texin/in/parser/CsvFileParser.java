@@ -42,14 +42,12 @@ public class CsvFileParser extends AbstractFileParser
                 {
                     Row row = new Row(rowNumber);
 
-                    if (cells.length > 0)
+                    int width = Math.max(header.length, cells.length);
+                    for (int cellNumber = 0; cellNumber < width; cellNumber++)
                     {
-                        for (int cellNumber = 0; cellNumber < cells.length; cellNumber++)
-                        {
-                            String cellHeader = header[cellNumber];
-                            String cellValue = cells[cellNumber];
-                            row.addCell(new Cell(row, (cellNumber + 1), cellHeader, cellValue));
-                        }
+                        String cellHeader = cellNumber < header.length ? header[cellNumber] : "";
+                        String cellValue = cellNumber < cells.length ? cells[cellNumber] : "";
+                        row.addCell(new Cell(row, (cellNumber + 1), cellHeader, cellValue));
                     }
 
                     rowParsedListener.parsed(row);
